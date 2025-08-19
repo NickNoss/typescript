@@ -21,7 +21,7 @@ app.get('/bmi', (req, res) => {
         weight,
         height,
         bmi
-    })
+    });
 });
 
 app.listen(PORT, () => {

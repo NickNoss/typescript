@@ -36,7 +36,7 @@ export function calculateExercises(hours: number[], target: number): Result {
         success,
         rating,
         description
-    }
+    };
 }
 
 if (require.main === module) {
