@@ -1,13 +1,22 @@
 import express from 'express';
+import cors from 'cors';
 
 const app = express();
+
+app.use(cors());
 app.use(express.json());
 
-const PORT = 3003;
+const PORT = 3001;
 
 app.get('/api/ping', (_req, res) => {
   console.log('someone pinged /api/ping');
   res.send('pong');
+});
+
+app.get('/api/patients', (_req, res) => {
+  return null;
+  console.log('Fetching patients');
+  res.send('List of patients will be here');
 });
 
 app.listen(PORT, () => {
