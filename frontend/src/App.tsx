@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { DiaryEntry, NewDiaryEntry, Weather, Visibility } from "./types";
 import { getAllDiaries, createDiary } from "./diaryService";
+import type { AxiosError } from "axios";
 
 function App() {
   const [diaries, setDiaries] = useState<DiaryEntry[]>([]);
@@ -8,6 +9,7 @@ function App() {
   const [weather, setWeather] = useState("");
   const [visibility, setVisibility] = useState("");
   const [comment, setComment] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     getAllDiaries().then(data => {
@@ -19,24 +21,41 @@ function App() {
 
   const addDiary = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg("");
     const newDiary: NewDiaryEntry = {
       date,
       weather: weather as Weather,
       visibility: visibility as Visibility,
       comment,
     };
-    const added = await createDiary(newDiary);
-    setDiaries(diaries.concat(added));
-    setDate("");
-    setWeather("");
-    setVisibility("");
-    setComment("");
+    try {
+      const added = await createDiary(newDiary);
+      setDiaries(diaries.concat(added));
+      setDate("");
+      setWeather("");
+      setVisibility("");
+      setComment("");
+    } catch (error: unknown) {
+      if (error && typeof error === "object" && "response" in error) {
+        const axiosError = error as AxiosError<{ error: string }>;
+        if (axiosError.response?.data?.error) {
+          setErrorMsg(`Error: ${axiosError.response.data.error}`);
+        } else {
+          setErrorMsg("Unknown server error");
+        }
+      } else if (error instanceof Error) {
+        setErrorMsg(error.message);
+      } else {
+        setErrorMsg("Unknown error");
+      }
+    }
   };
 
   return (
     <div>
       <h1>Diary Entries</h1>
 
+      {errorMsg && <p style={{ color: "red" }}>{errorMsg}</p>}
       <form onSubmit={addDiary}>
         <div>
           Date:{" "}
