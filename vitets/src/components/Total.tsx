@@ -1,15 +1,11 @@
-interface Part {
-  name: string;
-  exerciseCount: number;
-}
+import React from "react";
 
 interface TotalProps {
-  parts: Part[];
+  total: number;
 }
 
-const Total = ({ parts }: TotalProps) => {
-  const totalExercises = parts.reduce((sum, part) => sum + part.exerciseCount, 0);
-  return <p>Number of exercises {totalExercises}</p>;
+const Total: React.FC<TotalProps> = ({ total }) => {
+  return <p>Number of exercises {total}</p>;
 };
 
 export default Total;

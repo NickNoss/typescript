@@ -1,19 +1,16 @@
-interface Part {
-  name: string;
-  exerciseCount: number;
-}
+import React from "react";
+import type { CoursePart } from "../types/courseParts";
+import Part from "./Part";
 
 interface ContentProps {
-  parts: Part[];
+  parts: CoursePart[];
 }
 
-const Content = ({ parts }: ContentProps) => {
+const Content: React.FC<ContentProps> = ({ parts }) => {
   return (
     <div>
-      {parts.map((part) => (
-        <p key={part.name}>
-          {part.name} {part.exerciseCount}
-        </p>
+      {parts.map((part, index) => (
+        <Part key={index} part={part} />
       ))}
     </div>
   );
