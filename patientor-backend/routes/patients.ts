@@ -1,53 +1,64 @@
-import express from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from "uuid";
 import patients from '../data/patientsData';
-import { Patient, NewPatient, Gender } from '../types/patient';
+import { Patient, Gender } from '../types/patient';
+import { z } from 'zod';
 
 const router = express.Router();
 
-const isGender = (param: unknown): param is Gender => {
-    return typeof param === "string" && Object.values(Gender).includes(param as Gender);
+const newPatientSchema = z.object({
+    name: z.string(),
+    dateOfBirth: z.string(),
+    ssn: z.string(),
+    gender: z.enum(Gender),
+    occupation: z.string()
+});
+
+export type NewPatient = z.infer<typeof newPatientSchema>;
+
+const newPatientParser = (
+  req: Request<unknown, unknown, unknown>,
+  _res: Response,
+  next: NextFunction
+) => {
+  try {
+    newPatientSchema.parse(req.body);
+    next();
+  } catch (error: unknown) {
+    next(error);
+  }
 };
 
-const isNewPatient = (obj: unknown): obj is NewPatient => {
-    if (typeof obj !== "object" || obj === null) {
-    return false;
+const errorMiddleware = (
+  error: unknown,
+  _req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if (error instanceof z.ZodError) {
+    res.status(400).send({ error: error.issues });
+  } else {
+    next(error);
   }
-
-  const patient = obj as {
-    name?: unknown;
-    dateOfBirth?: unknown;
-    ssn?: unknown;
-    gender?: unknown;
-    occupation?: unknown;
-  };
-
-  return (
-    typeof patient.name === "string" &&
-    typeof patient.dateOfBirth === "string" &&
-    typeof patient.ssn === "string" &&
-    isGender(patient.gender) &&
-    typeof patient.occupation === "string"
-  );
 };
 
 router.get("/", (_req, res) => {
   res.json(patients);
 });
 
-// Add new patient
-router.post("/", (req, res) => {
-  if (!isNewPatient(req.body)) {
-    return res.status(400).send({ error: "Invalid patient data" });
-  };
+router.post(
+  '/',
+  newPatientParser,
+  (req: Request<unknown, unknown, NewPatient>, res: Response<Patient>) => {
+    const newPatient: Patient = {
+      id: uuidv4(),
+      ...req.body,
+    };
 
-  const newPatient: Patient = {
-    id: uuidv4(),
-    ...req.body
-  };
+    patients.push(newPatient);
+    res.json(newPatient);
+  }
+);
 
-  patients.push(newPatient);
-  return res.json(newPatient);
-});
-
+router.use(errorMiddleware);
 export default router;
