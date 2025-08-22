@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import type { DiaryEntry, NewDiaryEntry, Weather, Visibility } from "./types";
+import type { DiaryEntry, NewDiaryEntry } from "./types";
+import { Weather, Visibility } from "./types";
 import { getAllDiaries, createDiary } from "./diaryService";
 import type { AxiosError } from "axios";
 
@@ -53,43 +54,56 @@ function App() {
 
   return (
     <div>
-      <h1>Diary Entries</h1>
+      <h2>Add new entry</h2>
 
       {errorMsg && <p style={{ color: "red" }}>{errorMsg}</p>}
       <form onSubmit={addDiary}>
         <div>
           Date:{" "}
-          <input
-            type="date"
-            value={date}
-            onChange={({ target }) => setDate(target.value)}
-          />
+          <input type="date" value={date} onChange={({ target }) => setDate(target.value)} />
         </div>
+
         <div>
-          Weather:{" "}
-          <input
-            value={weather}
-            onChange={({ target }) => setWeather(target.value)}
-          />
+          Weather:
+          {Object.values(Weather).map(w => (
+            <label key={w} style={{ marginLeft: "10px" }}>
+              <input
+                type="radio"
+                name="weather"
+                value={w}
+                checked={weather === w}
+                onChange={({ target }) => setWeather(target.value as Weather)}
+              />
+              {w}
+            </label>
+          ))}
         </div>
+
         <div>
-          Visibility:{" "}
-          <input
-            value={visibility}
-            onChange={({ target }) => setVisibility(target.value)}
-          />
+          Visibility:
+          {Object.values(Visibility).map(v => (
+            <label key={v} style={{ marginLeft: "10px" }}>
+              <input
+                type="radio"
+                name="visibility"
+                value={v}
+                checked={visibility === v}
+                onChange={({ target }) => setVisibility(target.value as Visibility)}
+              />
+              {v}
+            </label>
+          ))}
         </div>
+
         <div>
           Comment:{" "}
-          <input
-            value={comment}
-            onChange={({ target }) => setComment(target.value)}
-          />
+          <input value={comment} onChange={({ target }) => setComment(target.value)} />
         </div>
+
         <button type="submit">Add</button>
       </form>
 
-      <h2>Entries</h2>
+      <h2>Diary entries</h2>
       <ul>
         {diaries.map(d => (
           <li key={d.id}>
