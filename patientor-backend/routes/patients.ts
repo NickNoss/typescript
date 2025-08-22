@@ -9,6 +9,7 @@ router.get("/", (_req, res) => {
   res.json(patients);
 });
 
+// Add new patient
 router.post("/", (req, res) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const body: NewPatient = req.body;
