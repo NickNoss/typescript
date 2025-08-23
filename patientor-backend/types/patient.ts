@@ -1,5 +1,5 @@
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface Entry {}
+import type { Entry } from "./entries";
+
 export enum Gender {
     Male = 'male',
     Female = 'female',

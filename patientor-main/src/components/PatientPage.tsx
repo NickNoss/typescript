@@ -6,11 +6,13 @@ import FemaleIcon from '@mui/icons-material/Female';
 import TransgenderIcon from '@mui/icons-material/Transgender';
 
 import patientService from "../services/patients";
-import { Patient, Gender } from "../types";
+import diagnosisService from "../services/diagnoses";
+import { Patient, Gender, HealthCheckRating, Diagnosis } from "../types";
 
 const PatientPage = () => {
   const { id } = useParams<{ id: string }>();
   const [patient, setPatient] = useState<Patient | null>(null);
+  const [diagnoses, setDiagnoses] = useState<Diagnosis[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -27,6 +29,18 @@ const PatientPage = () => {
     };
     void fetchPatient();
   }, [id]);
+
+  useEffect(() => {
+    const fetchDiagnoses = async () => {
+      try {
+        const data = await diagnosisService.getAll();
+        setDiagnoses(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    void fetchDiagnoses();
+  }, []);
 
   if (loading) {
     return (
@@ -73,6 +87,52 @@ const PatientPage = () => {
           {patient.ssn && <Typography><strong>SSN:</strong> {patient.ssn}</Typography>}
         </Grid>
       </Grid>
+
+      {patient.entries && patient.entries.length > 0 && (
+        <>
+          <Typography variant="h5" mt={4} mb={2}>
+            Medical Entries
+          </Typography>
+          {patient.entries.map((entry) => (
+            <Paper key={entry.id} elevation={2} style={{ padding: 16, marginBottom: 16 }}>
+              <Typography><strong>Date:</strong> {entry.date}</Typography>
+              <Typography><strong>Description:</strong> {entry.description}</Typography>
+              
+              {entry.diagnosisCodes && (
+                <ul>
+                  {entry.diagnosisCodes.map((code) => {
+                    const diagnosis = diagnoses.find(d => d.code === code);
+                    return (
+                      <li key={code}>
+                        {code}{diagnosis ? `: ${diagnosis.name}` : ""}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              {entry.type === "Hospital" && (
+                <Typography>
+                  <strong>Discharge:</strong> {entry.discharge.date} - {entry.discharge.criteria}
+                </Typography>
+              )}
+              {entry.type === "OccupationalHealthcare" && (
+                <>
+                  <Typography><strong>Employer:</strong> {entry.employerName}</Typography>
+                  {entry.sickLeave && (
+                    <Typography>
+                      <strong>Sick Leave:</strong> {entry.sickLeave.startDate} to {entry.sickLeave.endDate}
+                    </Typography>
+                  )}
+                </>
+              )}
+              {entry.type === "HealthCheck" && (
+                <Typography><strong>Health Rating:</strong> {HealthCheckRating[entry.healthCheckRating]}</Typography>
+              )}
+            </Paper>
+          ))}
+        </>
+      )}
     </Paper>
   );
 };
