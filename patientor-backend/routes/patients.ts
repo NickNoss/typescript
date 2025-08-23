@@ -46,6 +46,16 @@ router.get("/", (_req, res) => {
   res.json(patients);
 });
 
+router.get("/:id", (req, res) => {
+   const patient = patients.find(p => p.id === req.params.id);
+
+   if (!patient) {
+    return res.status(404).send({ error: "Patient not found"});
+   }
+
+   return res.json(patient);
+});
+
 router.post(
   '/',
   newPatientParser,
@@ -53,6 +63,7 @@ router.post(
     const newPatient: Patient = {
       id: uuidv4(),
       ...req.body,
+      entries: []
     };
 
     patients.push(newPatient);

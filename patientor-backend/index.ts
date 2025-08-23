@@ -8,6 +8,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// portti
 const PORT = 3001;
 
 app.get('/api/ping', (_req, res) => {
